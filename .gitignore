@@ -1,2 +1,4 @@
 node_modules/
 *.log
+vendor/gsap.min.js
+cinema/models/
