@@ -10,7 +10,8 @@
   "studio": "node desktop/local.mjs",
   "saas": "node saas/server.mjs",
   "farm-worker": "node farm/worker.mjs",
-  "mcp": "node mcp/server.mjs"
+  "mcp": "node mcp/server.mjs",
+  "setup": "node setup.mjs"
  },
  "dependencies": {
   "playwright": "^1.49.1",
