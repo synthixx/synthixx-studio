@@ -2,8 +2,8 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { execFileSync, spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { Timeline } from "../cinema/lib/timeline.mjs"; import { refusal, userRender } from "../cinema/lib/approvals.mjs"; import { titleAt, footageAt } from "../cinema/lib/overlay.js";
 const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const project = (video = { blank: true, format: "16:9", scenes: [] }) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "sx-test-")); fs.mkdirSync(path.join(d, "assets")); fs.writeFileSync(path.join(d, "script.txt"), ""); fs.writeFileSync(path.join(d, "video.json"), JSON.stringify(video)); return d; };
-const add = (start, dur, more = {}) => ({ op: "add_clip", track: "F1", start, dur, kind: "audio", src: "lib:x", label: "s" + start, ...more });
+const project = (video = { blank: true, format: "16:9", scenes: [] }) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "sx-test-")); fs.mkdirSync(path.join(d, "assets")); fs.writeFileSync(path.join(d, "script.txt"), ""); fs.writeFileSync(path.join(d, "assets/x.wav"), ""); fs.writeFileSync(path.join(d, "video.json"), JSON.stringify(video)); return d; };
+const add = (start, dur, more = {}) => ({ op: "add_clip", track: "F1", start, dur, kind: "audio", src: "assets/x.wav", label: "s" + start, ...more });
 const view = d => new Timeline(d).s.clips.map(c => [c.id, c.track, c.start, c.dur, c.by, c.params]).sort((a, b) => String(a[0]).localeCompare(b[0]));
 
 test("undo and redo walk back and forward through every kind of edit", () => {

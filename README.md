@@ -40,10 +40,13 @@ named cursors, claimed lanes, sounds dropped on the beat, and every proposal wai
 - **Colour like a grading room.** Shadow, midtone and highlight wheels, exposure, contrast, warmth and tint on top of the looks, with a live
   RGB parade, vectorscope and histogram.
 - **Sound with a mixer.** One fader per lane, mute, solo, level meters and a live spectrum.
-- **Motion tools.** Transitions between clips, slow camera moves, speed from 0.25x to 4x, animated text styles, and drawn elements such as arrows,
+- **Motion tools.** Transitions between clips, slow camera moves, speed ramps, freezes and reverse, animated text styles, and drawn elements such as arrows,
   rings, checks, countdowns and spotlights.
 - **Layouts for the job.** Edit, Colour, Sound and Show, filmstrips and a minimap on the timeline, and one search for everything (`Ctrl K`).
 - **The preview is the export.** The same code draws titles, elements, footage, transitions and colour in both, and a test compares the pictures.
+- **No ceiling for the AI director.** Styles and moves are shortcuts, not limits. Every number, colour and text takes keyframes with easing, layers stack
+  as high as needed, any clip takes CSS and 13 blend modes, footage ramps, freezes and runs backwards. What is still missing the AI writes itself: `write_code`
+  puts its own HTML, canvas, WebGL or GSAP animation on the timeline, in a sandbox, and the export draws it frame by frame.
 - **Approval gates for agents, enforced in the engine.** An agent cannot render until you approved the storyboard and the preview
   (exit code 3). When you press **Export** yourself, that click is your approval of what is on screen. There is no approve tool for agents.
 - **GSAP pieces, Playwright capture, FFmpeg encode** at 60 fps, with a local Kokoro voice and word alignment.
@@ -65,7 +68,7 @@ claude mcp add --scope user synthixx -- node "<path>/mcp/server.mjs"
 
 The **Connect** button in the Studio shows this command with your real path. Other MCP clients: register `node <path>/mcp/server.mjs`
 as a stdio server. Main tools: `create_project`, `write_storyboard`, `editor_guide`, `add_media`, `watch_footage`, `timeline_get`, `timeline_ops`,
-`auto_edit`, `look`, `act`, `propose_edit`, `undo`, `library_search`, `plan`, `claim`, `say`, `presence`, `gates`, `approvals_status`, `dry_run`, `render`.
+`auto_edit`, `look`, `write_code`, `act`, `propose_edit`, `undo`, `library_search`, `plan`, `claim`, `say`, `presence`, `gates`, `approvals_status`, `dry_run`, `render`.
 
 Then tell your AI one sentence, for example "make a 30 second short from `C:\videos\talk.mp4`, cut the pauses, add captions and a warm look",
 and watch the Studio.

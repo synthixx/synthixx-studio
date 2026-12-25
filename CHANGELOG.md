@@ -1,5 +1,14 @@
 # Synthixx Cinema engine changelog
 
+## 3.12 - The AI is the director
+- Keyframes on every number, colour and text of a clip (`params.keys`, 8 easings or a bezier), shown as curves in the inspector and diamonds on the timeline.
+- Layers without end: `V3`.., `X2`.., `S1`.., `M1`.. appear when they are named. `params.css`, 13 blend modes, rotation, speed ramps, freeze and reverse. Sounds take speed, pan, filters and a keyed volume.
+- Code clips: `write_code` saves an HTML page to `assets/`, kind `code` puts it on a V or X track. `cinema/lib/codeclip.js` gives it the film clock and repeatable random numbers.
+  It runs in a sandbox without the Studio's origin, so it cannot approve or export. Its errors come back in `look`.
+- The export draws such clips with the preview's own code (`drawClips` in `cinema/compose.mjs`); plain footage stays pure FFmpeg.
+- Ranges in the manual are usual values, not limits. `look` takes up to 48 times. A library id that does not exist is refused at once, with near matches.
+- The look of the Studio: black and red, from the logo. The colour look is a sheet over the film, so it also covers code clips.
+
 ## 3.11 - Studio v3
 - New editor UI (`desktop/studio/`), replaces `desktop/studio.html`. Show mode for watching, 1:1 projects, blank projects for own footage.
 - Live view: scripts, storyboards, scenes and timeline edits appear as the AI makes them, also when it writes files directly. Follow opens the project the AI works in.
@@ -14,7 +23,7 @@
 - Automatic sounds never use whooshes. Auto edit never replaces the user's own clips.
 - Made for an AI editor. MCP: `editor_guide` (generated from the code, `mcp/guide.mjs`), `look` (the composed picture plus numbers, `desktop/frames.mjs` opens the Studio
   page as `?shot`), `watch_footage` (`cinema/lib/listen.mjs`: words, pauses, shot changes, frames), `add_media`, `list_projects`, `play_preview`; real schemas for `ops`;
-  unknown or out-of-range parameters come back as `warn` (`cinema/lib/params.mjs`). Calls sent at the same time under one name wait for each other; one undo takes a whole call back.
+  unknown parameters come back as `warn` (`cinema/lib/params.mjs`). Calls sent at the same time under one name wait for each other; one undo takes a whole call back.
 - Agent edits are performed on the real controls: tiles, sliders, wheels and faders move while the picture changes, also in the replay. With several agents one leads the screen at a time.
 - `auto_edit` kinds `tighten` and `captions`, title style `caption` with the spoken word lit up.
 - Tests: `npm test`. `test/parity.test.mjs` compares preview and export pictures.

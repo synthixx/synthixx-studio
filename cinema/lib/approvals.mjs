@@ -16,7 +16,7 @@ const listFiles = d => { try { return fs.readdirSync(d, { withFileTypes: true })
 export const storyboardHash = dir => sha(read(path.join(dir, "storyboard.md")), read(path.join(dir, "script.txt")).trim(), JSON.stringify(scenes(dir).map(s => [s.piece, s.label || ""])));
 // preview = everything that changes what the user would see
 export const previewHash = dir => sha(storyboardHash(dir), read(path.join(dir, "video.json")), listFiles(path.join(dir, "pieces")).sort().map(f => read(f)).join("\0"),
-  listFiles(path.join(dir, "assets")).sort().map(f => path.relative(dir, f) + ":" + fs.statSync(f).size).join("\0"));
+  listFiles(path.join(dir, "assets")).sort().map(f => path.relative(dir, f) + ":" + (/\.(html?|m?js|css)$/i.test(f) ? sha(read(f)) : fs.statSync(f).size)).join("\0"));
 
 export function status(dir) {
   const rec = readJson(path.join(dir, "approvals.json"), {}), sh = storyboardHash(dir), ph = previewHash(dir), sb = rec.storyboard, pv = rec.preview;
