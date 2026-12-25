@@ -11,6 +11,7 @@
   "saas": "node saas/server.mjs",
   "farm-worker": "node farm/worker.mjs",
   "mcp": "node mcp/server.mjs",
+  "test": "node --test test/engine.test.mjs test/studio.test.mjs",
   "setup": "node setup.mjs"
  },
  "dependencies": {

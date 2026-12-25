@@ -2,6 +2,8 @@
 //   node approvals.mjs status <project>
 //   node approvals.mjs approve <project> storyboard|preview --said "<the user's words>" [--via studio|chat]
 //   node approvals.mjs require <project> render        (exit 3 = refused)
+// The user can also skip both steps: their own click on Export in the Studio is recorded as "render" for exactly what is in the project at that moment.
+// Agents have no tool for that; any later edit makes it stale like the other approvals.
 // Stored in <project>/approvals.json with a hash of what was approved; any later edit makes the approval stale.
 import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
 const sha = (...parts) => { const h = crypto.createHash("sha256"); parts.forEach(p => h.update(String(p)).update("\0")); return h.digest("hex"); };
@@ -20,6 +22,7 @@ export function status(dir) {
   const rec = readJson(path.join(dir, "approvals.json"), {}), sh = storyboardHash(dir), ph = previewHash(dir), sb = rec.storyboard, pv = rec.preview;
   return {
     storyboard: { ok: !!sb && sb.hash === sh, stale: !!sb && sb.hash !== sh, at: sb?.at || null, said: sb?.said || null },
+    render: { ok: rec.render?.hash === ph, stale: !!rec.render && rec.render.hash !== ph, at: rec.render?.at || null },
     preview: { ok: !!pv && pv.hash === ph && !!sb && sb.hash === sh, stale: !!pv && pv.hash !== ph, at: pv?.at || null, said: pv?.said || null },
   };
 }
@@ -41,9 +44,12 @@ export function approve(dir, stage, said, via = "chat") {
   fs.writeFileSync(f, JSON.stringify(rec, null, 1)); return rec[stage];
 }
 
+// the user pressed Export in the Studio: that click is the approval for the current state of the project
+export function userRender(dir) { const f = path.join(dir, "approvals.json"), rec = readJson(f, {}); rec.render = { hash: previewHash(dir), at: new Date().toISOString(), said: "pressed Export in the Studio", via: "studio" }; fs.writeFileSync(f, JSON.stringify(rec, null, 1)); return rec.render; }
+
 // call before anything that encodes video; returns "" when allowed, else the reason
 export function refusal(dir) {
-  const s = status(dir);
+  const s = status(dir); if (s.render.ok) return "";
   if (!s.storyboard.ok) return s.storyboard.stale ? "The storyboard changed after the user approved it. Show it again and get a new approval." : "No approved storyboard. Write storyboard.md, show it to the user and wait for their approval.";
   if (!s.preview.ok) return s.preview.stale ? "The video changed after the user watched the preview. Let them watch it again." : "The user has not watched the preview yet. Open the live preview, let them watch it, and render only after they say OK.";
   return "";

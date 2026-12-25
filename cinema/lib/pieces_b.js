@@ -20,7 +20,7 @@ PIECES.pipeline = (c) => { const { s, tl, p, a, T } = c, P = PORTRAIT, sv = svg(
   tl.to(D2, { borderColor: C.bad, backgroundColor: C.fail_bg, duration: 0.15 }, tF); I2.innerHTML = badge(C.bad, CROSS);
   tl.fromTo(I2, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(3)' }, tF); cue(tF, 'fail', 0.8);
   tl.fromTo(B1, { x: 0 }, { keyframes: { x: [0, -10, 10, -6, 6, 0] }, duration: 0.4 }, tF);
-  draw(tl, p5, tF + 0.05, 0.5); cue(tF + 0.05, 'whoosh', 0.5); IN(tl, B2, tF + 0.3, { y: 20, d: 0.45 }); tl.fromTo(D3, { opacity: 0 }, { opacity: 1, duration: 0.35 }, tF + 0.6);
+  draw(tl, p5, tF + 0.05, 0.5); IN(tl, B2, tF + 0.3, { y: 20, d: 0.45 }); tl.fromTo(D3, { opacity: 0 }, { opacity: 1, duration: 0.35 }, tF + 0.6);
   draw(tl, p6, tDp - 0.05, 0.3); good(I3, D3, tDp + 0.25); draw(tl, p7, tDp + 0.4, 0.45); IN(tl, DONE, tPa + 0.1, { y: 20, d: 0.45 }); cue(tPa + 0.1, 'hit', 0.7);
 };
 
@@ -51,7 +51,7 @@ PIECES.outcomes = (c) => { const { s, tl, p, a, T } = c, P = PORTRAIT, sv0 = nul
   const sv = svg(s), x1 = LAY.x0 + l1.offsetWidth + 30, ay = P ? ly + 190 + 55 : ly + 61, ax = P ? LAY.x0 : x1, ap = path(sv, `M${ax} ${ay} H ${ax + 130}`, C.cy, 9), ah = path(sv, `M${ax + 90} ${ay - 42} L${ax + 136} ${ay} L${ax + 90} ${ay + 42}`, C.cy, 9);
   const l2 = $(p.post, s, `left:${P ? LAY.x0 + 175 : x1 + 175}px;top:${P ? ly + 160 : ly}px;font-size:${fs}px;color:${C.cy};white-space:nowrap`, 'big');
   const tS = T('strike'), tH = T('show'), tK = T('k'), tD = T('d');
-  IN(tl, pr, a + 0.1, { d: 0.6 }); tl.to(txt, { textDecorationColor: rgba(C.bad, .95), duration: 0.35, ease: 'power2.out' }, tS + 0.3); cue(tS + 0.3, 'swipe', 0.6); tl.to(pr, { opacity: 0, y: -40, duration: 0.45, ease: 'power2.in' }, tH - 0.2);
+  IN(tl, pr, a + 0.1, { d: 0.6 }); tl.to(txt, { textDecorationColor: rgba(C.bad, .95), duration: 0.35, ease: 'power2.out' }, tS + 0.3); cue(tS + 0.3, 'tick', 0.5); tl.to(pr, { opacity: 0, y: -40, duration: 0.45, ease: 'power2.in' }, tH - 0.2);
   outs.forEach((e, i) => { IN(tl, e, tH + 0.15 + i * 0.32, { y: 40, d: 0.5 }); cue(tH + 0.15 + i * 0.32, 'click', 0.6); });
   IN(tl, l1, tK - 0.3, { y: 40, d: 0.55 }); cue(tK - 0.3, 'soft', 0.6); draw(tl, ap, tD - 0.45, 0.35); draw(tl, ah, tD - 0.12, 0.2); IN(tl, l2, tD - 0.05, { y: 40, d: 0.5 }); cue(tD, 'hit', 0.9);
   tl.to(outs, { y: -8, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: 1 }, tD + 0.2); tl.to(l2, { textShadow: `0 0 60px ${rgba(C.cy, .55)}`, duration: 0.6 }, tD + 0.1);

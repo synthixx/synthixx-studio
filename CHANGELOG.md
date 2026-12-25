@@ -1,5 +1,15 @@
 # Synthixx Cinema engine changelog
 
+## 3.11 - Studio v3
+- New editor UI (`desktop/studio/`), replaces `desktop/studio.html`. Show mode for watching, 1:1 projects, blank projects for own footage.
+- Live view: scripts, storyboards, scenes and timeline edits appear as the AI makes them, also when it writes files directly. Follow opens the project the AI works in.
+- Replay: `session.jsonl` + `ops.jsonl` play a whole build back offline (`desktop/session.mjs`). Built-in crew for auto edit (`desktop/crew.mjs`).
+- Titles track `X1`, split, duplicate, fades, footage placement, source in-point and track volume; undo for users and agents.
+- Preview and export share `cinema/lib/overlay.js`; output is converted to and tagged BT.709. Blank projects export through `cinema/export.mjs`.
+- The user's own Export click records the approval; agents are still refused (exit 3 / 409). The local server refuses foreign Origin and Host headers.
+- Automatic sounds never use whooshes. Auto edit never replaces the user's own clips.
+- Tests: `npm test`.
+
 ## 3.10 - Style Packs
 - `styles/<id>/` packs: style.json (defaults merged under project video.json, pacing, grammar), STYLE_CARD.md, sample/, pieces/, assets/ (fonts), poster.jpg, preview.mp4. Loader `cinema/lib/styles.mjs`, CLI `cinema/styles.mjs` (list/show/card/validate/apply/clear). Set `"style":"<id>"` in video.json.
 - 4 original packs: synthixx-core, synthixx-paperline, synthixx-volt, synthixx-clay (palettes inspired by general design conventions; no third-party template code copied).

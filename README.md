@@ -16,16 +16,23 @@ named cursors, claimed lanes, sounds dropped on the beat, and every proposal wai
 
 <a href="studio-live.mp4"><img src="studio-live.gif" width="520" alt="Synthixx Studio: four AI agents edit a real video timeline live over MCP, with cursors, claimed lanes and approval gates"></a>
 
-[Watch with sound (MP4)](studio-live.mp4). A real 60 fps recording of the Studio, edited by four agents. Nothing is scripted.
+[Watch with sound (MP4)](studio-live.mp4). A real 60 fps recording of four agents editing, made with version 3.10. The interface has changed since.
 
 </div>
 
 ## What you get
 
-- **A live editor in your browser** (`localhost:5050`): library, preview, inspector, timeline with a beat lane and a red/green quality-gate strip.
-- **Agents as teammates.** Each AI that connects over MCP appears with its own colour and cursor, says what it is doing, claims a lane so two agents never collide, and proposes **ghost edits** you Accept or Reject. You can pause or revert one agent.
-- **Real edits, not a demo.** Every accepted edit is a timeline operation. The gate strip is computed from the real timeline.
-- **Approval gates enforced in the engine.** `storyboard.md` is approved first, the video then plays as a live preview with no encode, and `render` is refused (exit code 3) until you approved both. There is no approve tool for agents.
+- **A live editor in your browser** (`localhost:5050`). As soon as an AI starts work you see all of it: the script being typed,
+  the storyboard, the scenes, every sound carried from the library to its lane. The editor moves to the project the AI is working in.
+- **Agents as teammates.** Each AI that connects over MCP has its own colour and cursor, says what it is doing and claims a lane so two
+  agents never collide. It can propose edits you accept or reject. You can pause one agent or revert its work.
+- **Auto edit without any AI connected.** A small built-in crew puts sounds on the beats, picks music, and grades the picture.
+- **Replay.** Every build is recorded as events in the project folder. Play it back later, offline, from the empty page to the finished film.
+- **Edit by hand.** Move, trim, split, duplicate, snap, undo. Titles, footage, b-roll, colour looks, fades and volume. Start from a script,
+  or from an empty 16:9, 9:16 or 1:1 timeline with your own files. Press `?` in the Studio for the keys.
+- **The preview is the export.** The same code draws titles, footage and colour in both.
+- **Approval gates for agents, enforced in the engine.** An agent cannot render until you approved the storyboard and the preview
+  (exit code 3). When you press **Export** yourself, that click is your approval of what is on screen. There is no approve tool for agents.
 - **GSAP pieces, Playwright capture, FFmpeg encode** at 60 fps, with a local Kokoro voice and word alignment.
 
 ## Quick start
@@ -40,13 +47,20 @@ npm run studio       # opens http://localhost:5050
 ## Connect your AI
 
 ```powershell
-claude mcp add --scope user synthixx -- node mcp/server.mjs
+claude mcp add --scope user synthixx -- node "<path>/mcp/server.mjs"
 ```
 
-Other MCP clients: register `node <path>/mcp/server.mjs` as a stdio server. Tools: `plan`, `claim`, `say`, `act`, `presence`,
-`timeline_get`, `timeline_ops`, `propose_edit`, `gates`, `library_search`, `auto_edit`, `write_storyboard`, `approvals_status`, `dry_run`, `render`.
+The **Connect** button in the Studio shows this command with your real path. Other MCP clients: register `node <path>/mcp/server.mjs`
+as a stdio server. Main tools: `create_project`, `write_storyboard`, `timeline_get`, `timeline_ops`, `act`, `propose_edit`, `auto_edit`,
+`library_search`, `plan`, `claim`, `say`, `presence`, `gates`, `approvals_status`, `dry_run`, `render`.
 
 Then tell your AI one sentence, for example "edit the project `launch` so every beat has a sound", and watch the Studio.
+
+## Tests
+
+```powershell
+npm test             # needs FFmpeg and the Playwright browser from setup
+```
 
 ## Part of Motion Graphics Master
 

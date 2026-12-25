@@ -9,5 +9,6 @@ Do NOT use HyperFrames, Remotion or any older pipeline unless the user asks for 
    Show it to the user. Build nothing until they approve it (Studio button or `approve ... --said "<their words>"`).
 2. Build the live preview (`--dry`, `/preview/<project>` in the Studio). The user watches it. Nothing is encoded yet.
 3. `make.mjs`, `cli.mjs render` and the Studio refuse to encode (exit 3) until both approvals exist and still match the files.
+   The user pressing Export in the Studio themself counts as approval of that exact state; an agent never presses it for them.
    Never approve for the user, never edit `approvals.json`, never look for a way around the gate.
 4. Real products, logos and people come from real files, never CSS lookalikes. Never tune a film to pass a gate; look at real frames.

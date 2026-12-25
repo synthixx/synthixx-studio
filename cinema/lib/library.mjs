@@ -17,6 +17,6 @@ export function buildIndex(root = libDir()) { const old = Object.fromEntries((lo
 export const loadIndex = (root = libDir()) => { try { return JSON.parse(fs.readFileSync(path.join(root, "index.json"), "utf8")); } catch { return { items: [] }; } };
 export function search({ q = "", kind, limit = 12, maxDur, root } = {}) { const items = loadIndex(root).items || []; const words = String(q).toLowerCase().split(/\s+/).filter(Boolean);
   const scored = items.filter(i => (!kind || i.kind === kind) && (!maxDur || !i.dur || i.dur <= maxDur)).map(i => { const hay = i.tags.join(" ") + " " + i.name.toLowerCase(); let s = 0; for (const w of words) { if (i.tags.includes(w)) s += 3; else if (hay.includes(w)) s += 1; } return [words.length ? s : 1, i]; }).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, limit);
-  return scored.map(([, i]) => ({ id: i.id, kind: i.kind, name: i.name, dur: i.dur, lufs: i.lufs, tags: i.tags.slice(0, 6), license: i.license })); }
+  return scored.map(([, i]) => ({ id: i.id, kind: i.kind, name: i.name, file: i.file, dur: i.dur, lufs: i.lufs, tags: i.tags.slice(0, 6), license: i.license })); }
 export function resolveLib(id, root = libDir()) { const i = (loadIndex(root).items || []).find(x => x.id === String(id).replace(/^lib:/, "")); return i ? { item: i, abs: path.join(root, i.file) } : null; }
 export const libStatus = (root = libDir()) => { const it = loadIndex(root).items || [], by = {}; for (const i of it) by[i.kind] = (by[i.kind] || 0) + 1; return { root, total: it.length, byKind: by }; };
