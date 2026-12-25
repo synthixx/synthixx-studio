@@ -1,33 +1,42 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Synthixx Studio</title>
 <link rel="icon" href="/ui/logo.png"><link rel="stylesheet" href="/ui/studio.css"></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="prim" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"></filter></svg>
 <div id="root">
 <header>
-  <img src="/ui/logo.png" width="28" height="28" alt="Synthixx">
+  <img src="/ui/logo.png" width="32" height="32" alt=""><b class="brand">synthixx</b>
   <button id="projBtn" class="projbtn" title="Projects"><b id="projName">No project</b><span id="projMeta"></span></button>
+  <button id="bFind" class="find" title="Search sounds, looks, clips, projects and commands (Ctrl+K)"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M20 20l-4.300-4.300"/></svg><span>Search everything</span><kbd>Ctrl K</kbd></button>
   <div id="now" role="status" aria-live="polite"><i id="nowDot"></i><b id="nowBy"></b><span id="nowTxt">Ready</span><div id="nowBar"><u></u></div><button id="nowStop" class="link" hidden>Cancel</button></div>
-  <button class="btn" id="bCrew" title="Built-in assistants add sound, music and grade together">Auto edit</button>
+  <button class="pill" id="gSb" hidden><i></i>Storyboard</button><button class="pill" id="gPv" hidden><i></i>Preview</button>
+  <div id="avs" class="avs" aria-label="Who is here"></div>
+  <div class="seg ws" id="lay" role="group" aria-label="Layout"><button data-l="edit" class="on" title="Edit (1)">Edit</button><button data-l="colour" title="Colour: big scopes and wheels (2)">Colour</button><button data-l="sound" title="Sound: mixer and tall timeline (3)">Sound</button><button id="bShow" data-l="show" title="Show mode: big picture for an audience (F)">Show</button></div>
   <button class="btn" id="bReplay" title="Watch how this video was made">Replay</button>
-  <button class="btn icon" id="bShow" title="Show mode: big picture for an audience (F)" aria-label="Show mode"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="btn icon" id="bHelp" title="Shortcuts (?)" aria-label="Shortcuts">?</button>
   <button class="btn pri" id="bExport">Export</button>
 </header>
-<nav id="rail" aria-label="Tools"></nav>
-<section id="side" aria-label="Tool panel"><h2 id="sideTitle"></h2><div id="sideBody"></div></section>
-<section id="mon" aria-label="Preview">
-  <div id="stagebox"><div id="stage"><div id="film"><iframe id="fr" title="Preview"></iframe><div id="vids"></div></div><div id="titles"></div><div id="handles"></div></div>
+<nav id="rail" class="card" aria-label="Tools"></nav>
+<section id="side" class="card" aria-label="Tool panel"><h2 id="sideTitle"></h2><div id="sideBody"></div></section>
+<section id="mon" class="card" aria-label="Preview">
+  <div id="view"><div id="stagebox"><div id="stage"><div id="film"><iframe id="fr" title="Preview"></iframe><div id="vids"></div></div><div id="titles"></div><div id="safe" hidden></div><div id="handles"></div></div>
     <div id="doc" hidden><div class="dh"><i></i><b id="docBy"></b><span id="docName"></span><button class="link" id="docX">Hide</button></div><pre id="docTxt"></pre></div>
     <div id="empty" hidden>Drop footage here, or add a title from Text</div><div id="drop" hidden>Drop files to add them to the project</div></div>
-  <div id="trans"><button class="btn icon" id="bStart" title="Go to start (Home)" aria-label="Go to start"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button><button class="btn icon play" id="bPlay" title="Play (Space)" aria-label="Play"></button><span id="tc"></span><canvas id="meter" width="120" height="10" title="Output level"></canvas><span class="sp"></span><label class="chk"><input type="checkbox" id="follow" checked> Follow the AI</label></div>
+    <div id="scopes"><div class="sc"><span>Parade</span><canvas id="scP" width="240" height="96"></canvas></div><div class="sc two"><div><span>Vector</span><canvas id="scV" width="116" height="116"></canvas></div><div><span>Histogram</span><canvas id="scH" width="116" height="116"></canvas></div></div><div class="sc"><span>Sound</span><canvas id="scS" width="240" height="56"></canvas></div></div></div>
+  <div id="trans"><button class="btn icon" id="bStart" title="Go to start (Home)" aria-label="Go to start"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button><button class="btn icon play" id="bPlay" title="Play (Space)" aria-label="Play"></button><span id="tc"></span><canvas id="meter" width="120" height="10" title="Output level"></canvas><span class="sp"></span><label class="chk"><input type="checkbox" id="follow" checked> Follow the AI</label><button class="btn sm tog" id="bSafe" title="Safe area and thirds (G)">Guides</button><button class="btn sm tog on" id="bScopes" title="Waveform, vectorscope, histogram and sound (C)">Scopes</button></div>
 </section>
-<aside id="right"><div class="tabs" id="rtabs"><button data-r="crew" class="on">Crew</button><button data-r="insp">Inspector</button><button data-r="log">Activity</button></div>
-  <div id="crew" class="rp"></div><div id="insp" class="rp" hidden></div><div id="log" class="rp" hidden></div></aside>
-<section id="tl" aria-label="Timeline">
-  <div id="tbar"><button class="btn sm" id="bUndo" title="Undo (Ctrl+Z)">Undo</button><button class="btn sm" id="bRedo" title="Redo (Ctrl+Shift+Z)">Redo</button><button class="btn sm" id="bSplit" title="Split at the playhead (S)">Split</button><button class="btn sm" id="bDup" title="Duplicate (Ctrl+D)">Duplicate</button><button class="btn sm" id="bDel" title="Delete (Del)">Delete</button><button class="btn sm tog on" id="bSnap" title="Snap to beats, clips and the playhead (N)">Snap</button><span class="sp"></span><button id="gsum" class="gsum" title="Go to the first problem"></button><button class="btn sm" id="zFit" title="Fit the whole video (Shift+Z)">Fit</button><input id="zoom" type="range" min="0" max="100" aria-label="Zoom"></div>
+<aside id="right">
+  <section class="card fold" data-c="insp"><h3>Inspector</h3><div id="insp" class="cb"></div></section>
+  <section class="card fold" data-c="tools"><h3>AI tools</h3><div id="tools" class="cb"></div></section>
+  <section class="card fold" data-c="crew"><h3>Crew<span class="pill" id="online"><i></i><span>0 online</span></span></h3><div id="crew" class="cb"></div></section>
+  <section class="card fold" data-c="mixer"><h3>Mixer</h3><div id="mixer" class="cb"></div></section>
+  <section class="card fold" data-c="log"><h3>Activity<span class="pill" id="rate"><i></i><span>idle</span></span></h3><div id="log" class="cb"></div></section>
+</aside>
+<section id="tl" class="card" aria-label="Timeline">
+  <div id="tbar"><b>Timeline</b><button class="btn sm" id="bUndo" title="Undo (Ctrl+Z)">Undo</button><button class="btn sm" id="bRedo" title="Redo (Ctrl+Shift+Z)">Redo</button><button class="btn sm" id="bSplit" title="Split at the playhead (S)">Split</button><button class="btn sm" id="bDup" title="Duplicate (Ctrl+D)">Duplicate</button><button class="btn sm" id="bDel" title="Delete (Del)">Delete</button><button class="btn sm tog on" id="bSnap" title="Snap to beats, clips and the playhead (N)">Snap</button><canvas id="mini" title="The whole video. Drag to move around."></canvas><button id="gsum" class="pill" title="Go to the first problem"></button><button class="btn sm" id="zFit" title="Fit the whole video (Shift+Z)">Fit</button><input id="zoom" type="range" min="0" max="100" aria-label="Zoom"></div>
   <div id="tw"><div id="heads"></div><div id="scroll"><div id="inner"><div id="ruler"></div><div id="beats"></div><div id="lanes"></div><div id="gates"></div><div id="snapl" hidden></div><div id="ph"></div></div></div></div>
 </section>
 <div class="spl v" id="sp1" title="Drag to resize, double-click to reset"></div><div class="spl v" id="sp2" title="Drag to resize, double-click to reset"></div><div class="spl h" id="sp3" title="Drag to resize, double-click to reset"></div>
 <div id="actors" aria-hidden="true"><canvas id="trail"></canvas></div>
 </div>
 <div id="rbar" hidden><button class="btn icon play" id="rPlay" aria-label="Play the replay"></button><div id="rtrack"><div id="rmarks"></div><input id="rseek" type="range" min="0" max="1000" value="0" aria-label="Replay position"></div><span id="rtime"></span><div class="seg" id="rspeed"><button data-v="1" class="on">1x</button><button data-v="2">2x</button><button data-v="4">4x</button></div><label class="chk"><input type="checkbox" id="rzoom"> Camera follows</label><button class="btn" id="rExit">Close replay</button></div>
-<div id="toast" role="alert"></div><dialog id="dlg"></dialog>
+<div id="toast" role="alert"></div><dialog id="dlg"></dialog><dialog id="pal" aria-label="Search everything"><input id="palQ" type="text" placeholder="Search sounds, looks, clips, projects, commands" aria-label="Search everything" autocomplete="off"><div id="palL" role="listbox"></div></dialog>
 <script type="module" src="/ui/app.js"></script></body></html>

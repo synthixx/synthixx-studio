@@ -44,7 +44,7 @@ Use the MCP tools (`node mcp/server.mjs`); everything you do shows live with you
 - Edit: `timeline_get`, then `timeline_ops` with `add_clip | move_clip | trim_clip | split_clip | set_clip | remove_clip | set_track`. `undo` takes back your last edit.
   Tracks: `F1` sounds, `A2` music, `V1` footage, `V2` b-roll, `F2` colour, `X1` titles. Sources: `lib:<id>` or `assets/<file>`.
 - Work step by step with `act {steps[]}`: each step goes to a target (`search`, `lib:<id>`, `lane:<track>@<s>`, `clip:<id>`,
-  `panel:audio|media|effects|text|story|scenes`, `doc:script|storyboard|scenes`, `monitor`, `gates`, `beats`), may search, carry an item (`drag`), then apply `ops` or propose `ghost:{label,ops}`.
-- `propose_edit` for an edit the user accepts or rejects. `auto_edit` puts sounds, music and a look on the timeline.
+  `panel:audio|media|effects|transitions|elements|text|templates|story|scenes`, `doc:script|storyboard|scenes`, `monitor`, `gates`, `beats`), may search, carry an item (`drag`), then apply `ops` or propose `ghost:{label,ops}`.
+- `propose_edit` for an edit the user accepts or rejects. `auto_edit` puts sounds, music, a look, or motion (`kind: motion`: joins and camera on footage) on the timeline.
 - Team work: use a different `by` per agent. `plan` publishes role and checklist, `claim` reserves a lane span (others get 409, the user never), `say` posts a line.
 - The user can pause you (writes get 409) or revert your clips. Never replace the user's own clips. Sounds belong on visible UI moments, no whooshes.

@@ -26,11 +26,18 @@ named cursors, claimed lanes, sounds dropped on the beat, and every proposal wai
   the storyboard, the scenes, every sound carried from the library to its lane. The editor moves to the project the AI is working in.
 - **Agents as teammates.** Each AI that connects over MCP has its own colour and cursor, says what it is doing and claims a lane so two
   agents never collide. It can propose edits you accept or reject. You can pause one agent or revert its work.
-- **Auto edit without any AI connected.** A small built-in crew puts sounds on the beats, picks music, and grades the picture.
+- **Auto edit without any AI connected.** A built-in crew of six (Director, Motion, Sound, Music, Colour, Critic) joins the clips, moves the
+  camera over still pictures, puts sounds on the beats, picks music, grades the picture and reads the checks. All at once, each with a cursor.
 - **Replay.** Every build is recorded as events in the project folder. Play it back later, offline, from the empty page to the finished film.
 - **Edit by hand.** Move, trim, split, duplicate, snap, undo. Titles, footage, b-roll, colour looks, fades and volume. Start from a script,
   or from an empty 16:9, 9:16 or 1:1 timeline with your own files. Press `?` in the Studio for the keys.
-- **The preview is the export.** The same code draws titles, footage and colour in both.
+- **Colour like a grading room.** Shadow, midtone and highlight wheels, exposure, contrast, warmth and tint on top of the looks, with a live
+  RGB parade, vectorscope and histogram.
+- **Sound with a mixer.** One fader per lane, mute, solo, level meters and a live spectrum.
+- **Motion tools.** Transitions between clips, slow camera moves, speed from 0.25x to 4x, animated text styles, and drawn elements such as arrows,
+  rings, checks, countdowns and spotlights.
+- **Layouts for the job.** Edit, Colour, Sound and Show, filmstrips and a minimap on the timeline, and one search for everything (`Ctrl K`).
+- **The preview is the export.** The same code draws titles, elements, footage, transitions and colour in both, and a test compares the pictures.
 - **Approval gates for agents, enforced in the engine.** An agent cannot render until you approved the storyboard and the preview
   (exit code 3). When you press **Export** yourself, that click is your approval of what is on screen. There is no approve tool for agents.
 - **GSAP pieces, Playwright capture, FFmpeg encode** at 60 fps, with a local Kokoro voice and word alignment.

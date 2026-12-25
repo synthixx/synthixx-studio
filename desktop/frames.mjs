@@ -1,0 +1,15 @@
+// Real pictures of the scenes for the Studio (filmstrip on the timeline, scene list, scopes): one hidden browser page draws the preview at a frame and the result is cached.
+import fs from "node:fs"; import path from "node:path";
+export function frameRoutes({ pdir, json }) {
+  let br = null, pg = null, key = "", idle = null, chain = Promise.resolve(); const waiting = new Map();
+  const close = async () => { const b = await br?.catch(() => null); br = pg = null; key = ""; await b?.close().catch(() => {}); };
+  const draw = async (dir, sig, url, frame, W, H, w, file) => { clearTimeout(idle); br ||= import("playwright").then(p => p.chromium.launch()); const b = await br, k = sig + "/" + w;
+    if (k !== key) { await pg?.close().catch(() => {}); pg = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: w / W }); key = ""; await pg.goto(url, { waitUntil: "load", timeout: 15000 }); await pg.waitForFunction(() => typeof window.seek === "function", null, { timeout: 8000 }); await pg.evaluate(() => document.fonts.ready.then(() => true)); key = k; }
+    await pg.evaluate(f => window.seek(f), frame); fs.mkdirSync(path.dirname(file), { recursive: true }); await pg.screenshot({ path: file + ".part", type: "jpeg", quality: 72 }); fs.renameSync(file + ".part", file); idle = setTimeout(close, 60000); idle.unref?.(); };
+  const handle = async (req, res, p, u, base) => { const dir = pdir(p[2]), html = path.join(dir, "build/index.html"); if (!fs.existsSync(html)) return json(res, 404, { error: "Build the preview first" });
+    const spec = JSON.parse(fs.readFileSync(path.join(dir, "video.json"), "utf8")), [W, H] = spec.format === "9:16" ? [1080, 1920] : [1920, 1080], frame = Math.max(0, Math.min(1e6, Math.round(+u.searchParams.get("f") || 0))), w = +u.searchParams.get("w") > 240 ? 480 : 160, st = fs.statSync(html), sig = `${p[2]}_${Math.round(st.mtimeMs)}`, root = path.join(dir, "build/frames"), file = path.join(root, `${Math.round(st.mtimeMs)}`, `${w}_${frame}.jpg`);
+    if (!fs.existsSync(file)) { let job = waiting.get(file); if (!job) { let gone = false; req.on("close", () => { gone = !res.writableEnded; });   // a page that moved on does not hold up the queue
+        job = chain = chain.catch(() => {}).then(() => gone && waiting.get(file)?.n < 2 ? null : draw(dir, sig, `${base}/api/project/${encodeURIComponent(p[2])}/file/build/index.html`, frame, W, H, w, file)); job.n = 0; waiting.set(file, job); job.catch(() => { key = ""; }).finally(() => waiting.delete(file));
+        if (fs.existsSync(root)) for (const old of fs.readdirSync(root)) if (old !== String(Math.round(st.mtimeMs))) fs.rmSync(path.join(root, old), { recursive: true, force: true }); } job.n++; try { await job; } catch (e) { return json(res, 500, { error: "This frame cannot be drawn: " + String(e.message).split("\n")[0].slice(0, 140) }); } }
+    if (!fs.existsSync(file)) return json(res, 410, { error: "skipped" }); res.writeHead(200, { "content-type": "image/jpeg", "cache-control": "max-age=31536000, immutable" }); fs.createReadStream(file).pipe(res); };
+  return { handle, close }; }
