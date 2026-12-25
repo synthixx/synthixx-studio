@@ -14,9 +14,9 @@ named cursors, claimed lanes, sounds dropped on the beat, and every proposal wai
 [![60 fps](https://img.shields.io/badge/render-60_fps-18A058)](#what-you-get)
 [![Skill](https://img.shields.io/badge/skill-motion--graphics--master-D97757)](https://github.com/synthixx/motion-graphics-master-skill)
 
-<a href="studio-live.mp4"><img src="studio-live.gif" width="520" alt="Synthixx Studio: four AI agents edit a real video timeline live over MCP, with cursors, claimed lanes and approval gates"></a>
+<a href="studio-live.mp4"><img src="studio-live.gif" width="800" alt="Synthixx Studio: four AI agents edit a video live over MCP. One places footage, one writes animation code, one turns the colour wheels, one drops the sounds, then the film plays"></a>
 
-[Watch with sound (MP4)](studio-live.mp4). A real 60 fps recording of four agents editing, made with version 3.10. The interface has changed since.
+[Watch with sound (MP4)](studio-live.mp4). A real recording of version 3.12: four scripted agents edit over MCP. The GIF is sped up, the MP4 runs at real speed with the sound added afterwards.
 
 </div>
 

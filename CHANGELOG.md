@@ -1,5 +1,8 @@
 # Synthixx Cinema engine changelog
 
+## Unreleased
+- Cursors step out of the picture while the film plays. New README recording.
+
 ## 3.12 - The AI is the director
 - Keyframes on every number, colour and text of a clip (`params.keys`, 8 easings or a bezier), shown as curves in the inspector and diamonds on the timeline.
 - Layers without end: `V3`.., `X2`.., `S1`.., `M1`.. appear when they are named. `params.css`, 13 blend modes, rotation, speed ramps, freeze and reverse. Sounds take speed, pan, filters and a keyed volume.
