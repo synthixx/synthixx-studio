@@ -24,6 +24,12 @@ named cursors, claimed lanes, sounds dropped on the beat, and every proposal wai
 
 - **A live editor in your browser** (`localhost:5050`). As soon as an AI starts work you see all of it: the script being typed,
   the storyboard, the scenes, every sound carried from the library to its lane. The editor moves to the project the AI is working in.
+- **Made for the AI to use.** Over MCP the AI reads the editor's own manual, watches and hears your footage (frames, spoken words with times,
+  pauses, shot changes), edits, looks at the real picture, and fixes what it does not like. You say what you want and watch.
+- **You see the hand, not only the result.** The cursor opens the panel, picks the tile, carries it to the lane, then turns the real sliders and
+  colour wheels while the picture and the scopes change. Titles are typed on the picture, cuts are sliced, faders move.
+- **Talking footage in two steps.** `Cut pauses` removes the silences and closes the gaps, `Captions` writes what is said and lights up each word.
+  Both run on your computer.
 - **Agents as teammates.** Each AI that connects over MCP has its own colour and cursor, says what it is doing and claims a lane so two
   agents never collide. It can propose edits you accept or reject. You can pause one agent or revert its work.
 - **Auto edit without any AI connected.** A built-in crew of six (Director, Motion, Sound, Music, Colour, Critic) joins the clips, moves the
@@ -58,10 +64,14 @@ claude mcp add --scope user synthixx -- node "<path>/mcp/server.mjs"
 ```
 
 The **Connect** button in the Studio shows this command with your real path. Other MCP clients: register `node <path>/mcp/server.mjs`
-as a stdio server. Main tools: `create_project`, `write_storyboard`, `timeline_get`, `timeline_ops`, `act`, `propose_edit`, `auto_edit`,
-`library_search`, `plan`, `claim`, `say`, `presence`, `gates`, `approvals_status`, `dry_run`, `render`.
+as a stdio server. Main tools: `create_project`, `write_storyboard`, `editor_guide`, `add_media`, `watch_footage`, `timeline_get`, `timeline_ops`,
+`auto_edit`, `look`, `act`, `propose_edit`, `undo`, `library_search`, `plan`, `claim`, `say`, `presence`, `gates`, `approvals_status`, `dry_run`, `render`.
 
-Then tell your AI one sentence, for example "edit the project `launch` so every beat has a sound", and watch the Studio.
+Then tell your AI one sentence, for example "make a 30 second short from `C:\videos\talk.mp4`, cut the pauses, add captions and a warm look",
+and watch the Studio.
+
+Speech to text (captions, spoken words) uses [faster-whisper](https://github.com/SYSTRAN/faster-whisper) with a model on your computer:
+`pip install faster-whisper`, then once `python -c "from faster_whisper import WhisperModel; WhisperModel('small')"`. Everything else works without it.
 
 ## Tests
 

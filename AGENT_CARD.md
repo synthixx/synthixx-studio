@@ -40,11 +40,15 @@ Full details only if stuck: `skills/synthixx-motion/SKILL.md`.
 
 ## Live editing in the Studio (the user watches)
 Use the MCP tools (`node mcp/server.mjs`); everything you do shows live with your name and cursor, and is kept for the replay.
+- Start with `editor_guide` (every style, move, look and parameter with its range). Then the loop: know the material, edit a round, `look`, fix, `look` again.
+- Eyes: `look {at:[seconds]}` returns the real picture (footage, scenes, titles, colour) with brightness, clipping and colour numbers. Ears: `watch_footage {file}` returns
+  frames, spoken words with times, pauses and shot changes. `add_media {path}` brings a file in from the disk.
 - Build: `create_project` (script and scenes; `blank:true` for the user's own footage), `write_storyboard`, `dry_run`, `render` (after approval).
-- Edit: `timeline_get`, then `timeline_ops` with `add_clip | move_clip | trim_clip | split_clip | set_clip | remove_clip | set_track`. `undo` takes back your last edit.
+- Edit: `timeline_get`, then `timeline_ops` with `add_clip | move_clip | trim_clip | split_clip | set_clip | remove_clip | set_track`. `undo` takes back your last call. Up to 12 ops per call are shown one by one on the real controls; a `warn` in an answer names a parameter that does nothing.
   Tracks: `F1` sounds, `A2` music, `V1` footage, `V2` b-roll, `F2` colour, `X1` titles. Sources: `lib:<id>` or `assets/<file>`.
-- Work step by step with `act {steps[]}`: each step goes to a target (`search`, `lib:<id>`, `lane:<track>@<s>`, `clip:<id>`,
+- Work step by step with `act {steps[]}`: each step goes to a target (`search`, `lib:<id>`, `lane:<track>@<s>`, `time@<s>`, `clip:<id>`, `ctl:<parameter>`, `on:<clip id>`,
   `panel:audio|media|effects|transitions|elements|text|templates|story|scenes`, `doc:script|storyboard|scenes`, `monitor`, `gates`, `beats`), may search, carry an item (`drag`), then apply `ops` or propose `ghost:{label,ops}`.
 - `propose_edit` for an edit the user accepts or rejects. `auto_edit` puts sounds, music, a look, or motion (`kind: motion`: joins and camera on footage) on the timeline.
+  For talking footage: `tighten` (cuts the pauses, closes the gaps), then `captions` (the words really spoken, the spoken one lights up).
 - Team work: use a different `by` per agent. `plan` publishes role and checklist, `claim` reserves a lane span (others get 409, the user never), `say` posts a line.
 - The user can pause you (writes get 409) or revert your clips. Never replace the user's own clips. Sounds belong on visible UI moments, no whooshes.

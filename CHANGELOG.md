@@ -12,6 +12,11 @@
 - Preview and export share `cinema/lib/overlay.js`; output is converted to and tagged BT.709. Blank projects export through `cinema/export.mjs`.
 - The user's own Export click records the approval; agents are still refused (exit 3 / 409). The local server refuses foreign Origin and Host headers.
 - Automatic sounds never use whooshes. Auto edit never replaces the user's own clips.
+- Made for an AI editor. MCP: `editor_guide` (generated from the code, `mcp/guide.mjs`), `look` (the composed picture plus numbers, `desktop/frames.mjs` opens the Studio
+  page as `?shot`), `watch_footage` (`cinema/lib/listen.mjs`: words, pauses, shot changes, frames), `add_media`, `list_projects`, `play_preview`; real schemas for `ops`;
+  unknown or out-of-range parameters come back as `warn` (`cinema/lib/params.mjs`). Calls sent at the same time under one name wait for each other; one undo takes a whole call back.
+- Agent edits are performed on the real controls: tiles, sliders, wheels and faders move while the picture changes, also in the replay. With several agents one leads the screen at a time.
+- `auto_edit` kinds `tighten` and `captions`, title style `caption` with the spoken word lit up.
 - Tests: `npm test`. `test/parity.test.mjs` compares preview and export pictures.
 
 ## 3.10 - Style Packs
