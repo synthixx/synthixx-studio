@@ -15,6 +15,7 @@
 - One browser launcher (`cinema/lib/browser.mjs`): `CHROME`, Playwright's own, then the installed Chrome or Edge.
 - `doctor`: voice tools, Kokoro and alignment are optional and no longer a failure.
 - `/api/health` has the `version`. The MCP server says when another program uses the port, and a second start of the Studio ends with one plain line (exit 1). `ENGINE_VERSION` is now the full version, the same as in `package.json`.
+- Desktop app: it opened port 0 instead of the free port it was given.
 - The font licence moved out of `LICENSE` to `vendor/fonts/OFL.txt`.
 - Cursors step out of the picture while the film plays. New README recording.
 
