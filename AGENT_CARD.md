@@ -48,6 +48,8 @@ Use the MCP tools (`node mcp/server.mjs`); everything you do shows live with you
   Tracks: `F1` sounds, `A2` music, `V1` footage, `V2` b-roll, `F2` colour, `X1` titles. Name `V3`, `X2`, `S1`, `M1` or higher and the layer appears. Sources: `lib:<id>` or `assets/<file>`.
 - You are the director, nothing here is a limit: `params.keys` moves any number, colour or text (`{"x":[[0,.2],[1,.7,"out"]]}`), `params.css` and `blend` style any clip, `speed` ramps, freezes and
   reverses, and `write_code` puts your own HTML/canvas/WebGL/GSAP animation on the timeline (kind `code`). Read `editor_guide` topics `motion` and `code`.
+- Films of your own code: `film.html` in `assets/` imports `film.mjs`, one `code` clip per shot with your own `id`. `timeline_get` marks what a person changed by hand (`touched`): leave it.
+  `video.json` of a blank project takes `fps` (24 to 60), `lufs` (-30 to -8) and `dur` (exact length); `window.exporting` is true in the export only.
 - Work step by step with `act {steps[]}`: each step goes to a target (`search`, `lib:<id>`, `lane:<track>@<s>`, `time@<s>`, `clip:<id>`, `ctl:<parameter>`, `on:<clip id>`,
   `panel:audio|media|effects|transitions|elements|text|templates|story|scenes`, `doc:script|storyboard|scenes`, `monitor`, `gates`, `beats`), may search, carry an item (`drag`), then apply `ops` or propose `ghost:{label,ops}`.
 - `propose_edit` for an edit the user accepts or rejects. `auto_edit` puts sounds, music, a look, or motion (`kind: motion`: joins and camera on footage) on the timeline.

@@ -15,6 +15,9 @@ LOOK after every round. The numbers under the picture help: black or white above
 Judge it as an editor: is the text readable and inside the frame, does anything cover a face or another text, does the first second hook, does a cut land on a word or a beat, is the music under the voice.
 Seconds are floats. A V lane and F2 hold one clip at a time; use V3, V4 and so on for more at once. X, F, S, A and M lanes may overlap. Higher layers cover lower ones.
 The grade on F2 covers scenes and all V layers, never X layers.
+Give a clip your own id in add_clip (a letter, then letters, digits, _ or -, at most 40) and you find it again later; a name that is taken is refused.
+timeline_get marks clips a person changed by hand with "touched": true, and its touched list also has the ones they removed: leave those alone when you update your own.
+A blank project may say in video.json how it is exported: "fps" 24 to 60 (usual 60), "lufs" -30 to -8 (usual -16), "dur" the exact length in seconds, whatever sticks out behind it is cut.
 Results come back per op. "warn" means the edit happened but a parameter does nothing: fix it. undo takes your last call back.
 Real products, logos and people come from real files, never drawn lookalikes. auto_edit sfx puts sounds on things that happen on screen and uses no whooshes; for anything else choose the sounds yourself.`,
   tracks: () => "TRACKS\n" + TRACKS.map(t => `  ${t.id}: ${t.name.toLowerCase()}, ${t.derived ? "made by the engine, read-only" : "takes " + t.kind}`).join("\n") + `
@@ -31,9 +34,11 @@ A transition of your own: overlap two clips on different V layers and keyframe t
 A page of 1920x1080 (or 1080x1920, 1080x1080) CSS pixels with a transparent background, drawn frame by frame in the export exactly as in the preview.
   window.seek = (t, vars, dur) => { ... }   draw second t of the clip. Best way: everything depends on t only, so jumping is exact.
   Without seek the film drives the clock: CSS animations, WAAPI, requestAnimationFrame, timers, gsap, Date.now and Math.random (the same numbers every time).
-  window.ready = promise   when something must load first. params.vars are your own values: seek gets them, the user can change them in the inspector. Keyframed names arrive in vars too.
+  window.exporting   true while the finished video is drawn, false in the preview and in look: put slow quality like motion blur behind it.
+  window.ready = promise   when something must load first (not a timer: timers follow the film). params.vars are your own values: seek gets them, the user can change them in the inspector. Keyframed names arrive in vars too.
 gsap is there when the page uses it: const tl = gsap.timeline({paused:true}); window.seek = t => tl.seek(t). Other libraries: a https script tag, or add_media the file and load it by name.
-Pictures, fonts and json of the project load by name (the page lives in assets/). No sound and no <video>: footage goes on a V track under or over the code.
+Pictures, fonts, json and modules (import "./film.mjs", also from folders) load by name (the page lives in assets/). Saving assets/<name>.html, .js or .mjs is shown being typed; folders are for library code and stay quiet.
+The export keeps finished clips and draws them again when the clip, a page, script, picture or data file changes, not when a sound does: keep lists of sounds out of assets/. No sound and no <video>: footage goes on a V track under or over the code.
 Behind the grade: a V layer. Above everything: an X layer. A code clip takes every footage parameter below as well.
 Look at 6 or more close moments after writing it; errors of the page come back from look.
 params:\n${paramGuide("code")}`,

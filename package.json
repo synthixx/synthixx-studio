@@ -1,6 +1,6 @@
 {
  "name": "synthixx-motion-engine",
- "version": "3.12.0",
+ "version": "3.13.0",
  "private": true,
  "type": "module",
  "scripts": {
@@ -11,7 +11,7 @@
   "saas": "node saas/server.mjs",
   "farm-worker": "node farm/worker.mjs",
   "mcp": "node mcp/server.mjs",
-  "test": "node --test test/engine.test.mjs test/studio.test.mjs test/ai.test.mjs test/parity.test.mjs",
+  "test": "node --test test/engine.test.mjs test/studio.test.mjs test/ai.test.mjs test/parity.test.mjs test/film.test.mjs",
   "setup": "node setup.mjs"
  },
  "dependencies": {

@@ -1,6 +1,17 @@
 # Synthixx Cinema engine changelog
 
-## Unreleased
+## 3.13.0 - Films from outside
+- `look` never shows an old film: its page is opened again when a page, script, picture or data file in `assets/` changed.
+- Film code is typed on screen and in the replay: `assets/*.mjs` and `*.js`, not only `.html`. Folders inside `assets/` and `*.min.*` files stay quiet.
+- `video.json` of a blank project may set the export: `fps` (24 to 60), `lufs` (-30 to -8, usual -16) and `dur`, the exact length. The preview has the same length and a line on the timeline shows the cut. A wrong value is refused with its name.
+- `window.exporting` in a code clip is true in the export and false in the preview and in `look`.
+- `add_clip` takes an id of your own (a letter, then letters, digits, `_` or `-`, at most 40; taken, `voice`, `c1` and `g1` are refused), the same for `newId` of a split. A refused colour clip no longer changes another clip with that id.
+- `timeline_get`: `touched: true` on clips a person changed by hand, and `touched`, the list that also has the ones they removed.
+- Export cache: a clip is drawn again when it, a page, script, picture or data file changes, not when a sound does or the same code is saved again.
+- One browser launcher (`cinema/lib/browser.mjs`): `CHROME`, Playwright's own, then the installed Chrome or Edge.
+- `doctor`: voice tools, Kokoro and alignment are optional and no longer a failure.
+- `/api/health` has the `version`. The MCP server says when another program uses the port, and a second start of the Studio ends with one plain line (exit 1). `ENGINE_VERSION` is now the full version, the same as in `package.json`.
+- The font licence moved out of `LICENSE` to `vendor/fonts/OFL.txt`.
 - Cursors step out of the picture while the film plays. New README recording.
 
 ## 3.12 - The AI is the director
