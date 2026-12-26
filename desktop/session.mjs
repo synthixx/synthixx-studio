@@ -1,9 +1,9 @@
 // The session recorder: everything that happens in a project, live and for replay.
 //   ops.jsonl      every timeline edit (written by timeline.mjs)
 //   session.jsonl  everything else: cursor moves, speech, plans, files being written, jobs
-// It also watches the project files, so an AI that writes script.txt or pieces/*.js directly (no MCP call) is visible too.
+// It also watches the project files, so an AI that writes script.txt, pieces/*.js or assets/film.mjs directly (no MCP call) is visible too. Folders inside assets are library code and stay quiet.
 import fs from "node:fs"; import path from "node:path"; import { readLog } from "../cinema/lib/timeline.mjs";
-const TEXT = /^(script\.txt|storyboard\.md|video\.json|pieces\/[^/]+\.js|assets\/[^/]+\.html?)$/, MAX_TEXT = 24000, MAX_FILE = 24 * 1024 * 1024;   // shortcut: a session file stops growing at 24 MB, rotate it if anyone ever gets there
+const CODE = /^(pieces\/[^/]+\.js|assets\/(?!.*\.min\.)[^/]+\.(html?|m?js))$/i, TEXT = f => /^(script\.txt|storyboard\.md|video\.json)$/.test(f) || CODE.test(f), MAX_TEXT = 24000, MAX_FILE = 24 * 1024 * 1024;   // shortcut: a session file stops growing at 24 MB, rotate it if anyone ever gets there
 export const KIND = { "script.txt": "script", "storyboard.md": "storyboard", "video.json": "scenes", "build/index.html": "preview", "work/voice.wav": "voice" };
 export function makeSession({ PROJECTS, pdir }) {
   const mem = new Map(), P = p => mem.get(p) || mem.set(p, { feed: [], seq: 0, files: null, expect: new Map(), last: null }).get(p);
@@ -22,8 +22,8 @@ export function makeSession({ PROJECTS, pdir }) {
   const scan = () => { let names = []; try { names = fs.readdirSync(PROJECTS, { withFileTypes: true }).filter(e => e.isDirectory() && !/^[_.]/.test(e.name)).map(e => e.name); } catch { return; }
     for (const n of names) { const s = P(n), dir = path.join(PROJECTS, n), now = list(dir); if (!s.files) { s.files = started ? {} : now; s.seen = now; if (!started) continue; }
       const seen = s.seen, old = s.files; s.seen = now;
-      for (const f of Object.keys(now)) if (now[f] !== old[f] && now[f] === seen[f]) { old[f] = now[f]; const kind = KIND[f] || (f.startsWith("pieces/") || /^assets\/.*\.html?$/i.test(f) ? "piece" : f.startsWith("assets/") ? "asset" : "video"), by = kind === "preview" || kind === "voice" || kind === "video" ? "engine" : author(n, f), ev = { k: "file", by, kind, name: f, note: doing[kind] + (["piece", "asset", "video"].includes(kind) ? " " + path.basename(f) : "") };
-        if (TEXT.test(f)) { try { ev.text = fs.readFileSync(path.join(dir, f), "utf8").slice(0, MAX_TEXT); } catch { continue; } } record(n, ev); onFile(n, ev); } } started = true; };
+      for (const f of Object.keys(now)) if (now[f] !== old[f] && now[f] === seen[f]) { old[f] = now[f]; const kind = KIND[f] || (CODE.test(f) ? "piece" : f.startsWith("assets/") ? "asset" : "video"), by = kind === "preview" || kind === "voice" || kind === "video" ? "engine" : author(n, f), ev = { k: "file", by, kind, name: f, note: doing[kind] + (["piece", "asset", "video"].includes(kind) ? " " + path.basename(f) : "") };
+        if (TEXT(f)) { try { ev.text = fs.readFileSync(path.join(dir, f), "utf8").slice(0, MAX_TEXT); } catch { continue; } } record(n, ev); onFile(n, ev); } } started = true; };
   scan(); const timer = setInterval(scan, 700); timer.unref?.();
   /* one ordered list for the replay */
   const replay = project => { const dir = pdir(project), f = path.join(dir, "session.jsonl"), side = fs.existsSync(f) ? fs.readFileSync(f, "utf8").split("\n").flatMap(l => { try { return l ? [JSON.parse(l)] : []; } catch { return []; } }) : [];

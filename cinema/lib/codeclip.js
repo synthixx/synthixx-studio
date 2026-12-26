@@ -2,6 +2,7 @@
 //   window.seek(t, vars, dur)   the page draws second t. Best: everything depends on t only, so jumping works.
 //   no seek function            CSS animations, WAAPI, requestAnimationFrame, timers, Date.now and performance.now all follow the film. A jump back starts the page again.
 //   window.ready                a promise to wait for (models, textures) before the first picture
+//   window.exporting            true while the finished video is drawn, false in the preview: the place for slow quality like motion blur
 // Math.random gives the same numbers every time, so every frame of the export fits the one before.
 (() => {
   const raf = requestAnimationFrame.bind(window), post = m => parent.postMessage(m, "*"), later = setTimeout.bind(window), seen = new Set(); let now = 0, last = -1, n = 0, frames = [], timers = [], used = false, s = 7;

@@ -15,6 +15,8 @@ export const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60); retu
 const LANE = { X1: "Titles", T1: "Captions", G1: "Scenes", F1: "Sounds", V2: "B-roll", V1: "Footage", F2: "Colour", A1: "Voice", A2: "Music" }, MORE = { V: "Layer", X: "Titles", S: "Sounds", M: "Music" };
 export const laneName = t => LANE[t.id] || `${MORE[t.id[0]] || t.name} ${t.id.slice(1)}`, lanes = () => S.TL.tracks.filter(t => (!S.video.blank || !t.derived) && (!t.extra || S.TL.clips.some(c => c.track === t.id))), panelOf = id => ({ V: "media", X: "text" }[id?.[0]] || (id === "F2" ? "effects" : "audio"));
 export const clip = id => S.TL.clips.find(c => c.id === id), track = id => S.TL.tracks.find(t => t.id === id), picked = () => S.TL.clips.filter(c => S.sel.has(c.id)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+/* reach: up to the last clip; end: the length of the film, which is cut there when video.json has a dur */
+export const reach = () => Math.max(S.TL.base ?? S.TL.duration ?? 0, ...S.TL.clips.map(c => c.start + c.dur), 0), end = () => reach() && S.TL.cut || reach();
 export const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>';
 /* the root can be zoomed (replay camera): convert screen pixels to root pixels */
 export const view = { x: 0, y: 0, z: 1 }; export const rect = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width || r.height ? { x: (r.left - view.x) / view.z, y: (r.top - view.y) / view.z, w: r.width / view.z, h: r.height / view.z } : null; };
