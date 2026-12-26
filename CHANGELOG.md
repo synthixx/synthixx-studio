@@ -1,6 +1,7 @@
 # Synthixx Cinema engine changelog
 
-## 3.13.0 - Films from outside
+## 3.13.0 - New licence: free to install and use, also commercially; the code may not be copied into other work, changed and shared, or resold. Versions up to 3.12 stay MIT for those who have them.
+- Films from outside
 - Export: cuts that lie between two frames showed the next clip one frame late, or one black frame. Every picture is now the right one.
 - Export: the loudness is measured after the mix and corrected (short films with a quiet start came out 1 to 2 LU too low).
 - The MCP server finds its own Studio on 5050 to 5059, so another program or an older copy on 5050 no longer blocks it.

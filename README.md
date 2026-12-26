@@ -4,12 +4,12 @@
 
 # Synthixx Studio
 
-### The open-source AI video editor that your AI drives
+### The free video editor that your AI drives, live, over MCP
 
 Connect Claude Code, Codex, Gemini CLI or Cursor over **MCP**, give it one sentence, and watch it edit a real timeline:
 named cursors, claimed lanes, sounds dropped on the beat, and every proposal waiting for your yes.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-red.svg)](LICENSE)
+[![License: free to use](https://img.shields.io/badge/license-free_to_use,_code_reserved-red)](LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-server-7A5AF8)](#connect-your-ai)
 [![60 fps](https://img.shields.io/badge/render-60_fps-18A058)](#what-you-get)
 [![Skill](https://img.shields.io/badge/skill-motion--graphics--master-D97757)](https://github.com/synthixx/motion-graphics-master-skill)
@@ -63,6 +63,8 @@ npm run setup        # npm install, GSAP, engine check (needs Node 20+, FFmpeg)
 npm run studio       # opens http://localhost:5050
 ```
 
+With the [skill](https://github.com/synthixx/motion-graphics-master-skill) you do not need these steps: it asks once, installs the Studio and connects it to your AI.
+
 The Studio draws with Playwright's browser, or with the Chrome or Edge you already have (`CHROME=/path/to/chrome` picks one). The computer voice and word
 alignment are optional; the check says so. If another program uses port 5050,
 start with another one (`PORT=5051`): your AI's MCP server looks for this Studio on 5050 to 5059 by itself. `/api/health` says which version is running.
@@ -92,10 +94,19 @@ npm test             # needs FFmpeg and Playwright's browser, Chrome or Edge
 ## Part of Motion Graphics Master
 
 This repo is the engine and editor. The full autonomous skill (script, voice, storyboard, art direction, QA gates) that uses it is
-[synthixx/motion-graphics-master-skill](https://github.com/synthixx/motion-graphics-master-skill). Both are MIT.
+[synthixx/motion-graphics-master-skill](https://github.com/synthixx/motion-graphics-master-skill). Both are free to use.
+
+## Author
+
+Made by **[Jawad Zaheer Kyani](https://www.synthixx.com/founder)**, founder of [Synthixx](https://www.synthixx.com), Islamabad, Pakistan.
+Want the film without the work? [Synthixx makes it for you](https://www.synthixx.com/contact?from=studio).
 
 ## License
 
-MIT. GSAP is fetched from npm under its own licence and is not redistributed here.
-The fonts are not MIT: Inter in `vendor/fonts` is under the SIL Open Font License 1.1, its text is in [vendor/fonts/OFL.txt](vendor/fonts/OFL.txt).
+[Synthixx Use License](LICENSE). Anyone may install and use the Studio for free, also commercially, and owns the films made with it.
+Copying the code into something else, sharing changed versions, or reselling it needs our written permission. Versions up to 3.12 were
+published under MIT and stay so for those who have them.
+
+GSAP is fetched from npm under its own licence and is not redistributed here.
+The fonts have their own licence: Inter in `vendor/fonts` is under the SIL Open Font License 1.1, its text is in [vendor/fonts/OFL.txt](vendor/fonts/OFL.txt).
 DM Sans and Montserrat in `styles/*/assets/fonts` are under the same licence.
