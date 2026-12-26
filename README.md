@@ -47,6 +47,9 @@ named cursors, claimed lanes, sounds dropped on the beat, and every proposal wai
 - **No ceiling for the AI director.** Styles and moves are shortcuts, not limits. Every number, colour and text takes keyframes with easing, layers stack
   as high as needed, any clip takes CSS and 13 blend modes, footage ramps, freezes and runs backwards. What is still missing the AI writes itself: `write_code`
   puts its own HTML, canvas, WebGL or GSAP animation on the timeline, in a sandbox, and the export draws it frame by frame.
+- **Films written as code.** A page in `assets/` that imports your `film.mjs` runs on the timeline, one clip per shot, and every save of the code is shown being
+  typed. `video.json` of a blank project may set the export: `"fps": 30` (24 to 60), `"lufs": -14` (usual is -16) and `"dur": 12`, the exact length that no sound
+  tail can stretch. `window.exporting` tells the page when to spend time on quality. An agent names its own clips and is told which ones you touched by hand.
 - **Approval gates for agents, enforced in the engine.** An agent cannot render until you approved the storyboard and the preview
   (exit code 3). When you press **Export** yourself, that click is your approval of what is on screen. There is no approve tool for agents.
 - **GSAP pieces, Playwright capture, FFmpeg encode** at 60 fps, with a local Kokoro voice and word alignment.
@@ -59,6 +62,10 @@ cd synthixx-studio
 npm run setup        # npm install, GSAP, engine check (needs Node 20+, FFmpeg)
 npm run studio       # opens http://localhost:5050
 ```
+
+The Studio draws with Playwright's browser, or with the Chrome or Edge you already have (`CHROME=/path/to/chrome` picks one). The computer voice and word
+alignment are optional; the check says so. If another program uses port 5050, start with another one (`PORT=5051`) and tell your AI's MCP server
+`SYNTHIXX_STUDIO_URL=http://localhost:5051`. `/api/health` says which version is running.
 
 ## Connect your AI
 
@@ -79,7 +86,7 @@ Speech to text (captions, spoken words) uses [faster-whisper](https://github.com
 ## Tests
 
 ```powershell
-npm test             # needs FFmpeg and the Playwright browser from setup
+npm test             # needs FFmpeg and Playwright's browser, Chrome or Edge
 ```
 
 ## Part of Motion Graphics Master
@@ -90,3 +97,5 @@ This repo is the engine and editor. The full autonomous skill (script, voice, st
 ## License
 
 MIT. GSAP is fetched from npm under its own licence and is not redistributed here.
+The fonts are not MIT: Inter in `vendor/fonts` is under the SIL Open Font License 1.1, its text is in [vendor/fonts/OFL.txt](vendor/fonts/OFL.txt).
+DM Sans and Montserrat in `styles/*/assets/fonts` are under the same licence.
