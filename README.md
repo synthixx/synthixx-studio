@@ -64,8 +64,8 @@ npm run studio       # opens http://localhost:5050
 ```
 
 The Studio draws with Playwright's browser, or with the Chrome or Edge you already have (`CHROME=/path/to/chrome` picks one). The computer voice and word
-alignment are optional; the check says so. If another program uses port 5050, start with another one (`PORT=5051`) and tell your AI's MCP server
-`SYNTHIXX_STUDIO_URL=http://localhost:5051`. `/api/health` says which version is running.
+alignment are optional; the check says so. If another program uses port 5050,
+start with another one (`PORT=5051`): your AI's MCP server looks for this Studio on 5050 to 5059 by itself. `/api/health` says which version is running.
 
 ## Connect your AI
 

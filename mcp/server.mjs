@@ -4,18 +4,22 @@
 // Every call that touches a project goes through the Studio, so the user sees it live (cursor, note, result) and it is recorded for the replay.
 // The Studio is started when it is not running and opened in the browser when nobody is watching (SYNTHIXX_NO_OPEN=1 turns the opening off).
 // Projects live in ~/SynthixxProjects (override: SYNTHIXX_PROJECTS). There is deliberately no approve tool: only the user approves.
-import fs from "node:fs"; import path from "node:path"; import readline from "node:readline"; import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url"; import { Readable } from "node:stream"; import { guide, TOPICS } from "./guide.mjs";
-const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), STUDIO = (process.env.SYNTHIXX_STUDIO_URL || "http://localhost:5050").replace(/\/$/, ""), NODE = process.env.SYNTHIXX_NODE || process.execPath;
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import readline from "node:readline"; import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url"; import { Readable } from "node:stream"; import { guide, TOPICS } from "./guide.mjs";
+const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), FIXED = process.env.SYNTHIXX_STUDIO_URL?.replace(/\/$/, ""), PORT0 = +process.env.SYNTHIXX_PORT || 5050, NODE = process.env.SYNTHIXX_NODE || process.execPath;
 const sleep = ms => new Promise(r => setTimeout(r, ms)), enc = encodeURIComponent, by = a => String(a.by || "Claude").slice(0, 24), clean = n => String(n || "").replace(/[^\w.-]/g, "").replace(/^\.+/, "").slice(0, 60);
 const run = (args, to = 600e3) => new Promise(ok => { const ch = spawn(NODE, args), t = setTimeout(() => ch.kill(), to); let out = ""; const f = b => out += b; ch.stdout.on("data", f); ch.stderr.on("data", f); ch.on("error", e => ok({ ok: false, out: e.message })); ch.on("close", c => { clearTimeout(t); ok({ ok: c === 0, out: out.split("\n").slice(-40).join("\n") }); }); });
-const DIRECT = STUDIO.replace("//localhost", "//127.0.0.1");   // Windows tries IPv6 first for localhost: 0.2 s lost on every call
+let STUDIO, DIRECT; const use = url => { STUDIO = url; DIRECT = url.replace("//localhost", "//127.0.0.1"); }; use(FIXED || "http://localhost:" + PORT0);   // Windows tries IPv6 first for localhost: 0.2 s lost on every call
 const HERE = ["localhost", "127.0.0.1"].includes(new URL(STUDIO).hostname);
 const raw = async (method, p, body, signal) => { const r = await fetch(DIRECT + p, { method, signal, body: body === undefined ? undefined : JSON.stringify(body) }); return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }; };
 /* the Studio's own answer, null when nothing listens there, an error when something else does */
 const health = async () => { let h; try { h = await raw("GET", "/api/health", undefined, AbortSignal.timeout(15000)); } catch (e) { if (e.cause?.code === "ECONNREFUSED" || !HERE) return null; } if (h?.ok && h.data?.ok === true && typeof h.data.engine === "string") return h;
   throw new Error(`Another program uses ${STUDIO} (or a Studio that no longer answers). Close it, or set SYNTHIXX_STUDIO_URL to a free port, for example http://localhost:5051`); };
 let opened = false;
-async function ensure(project) { let h = await health(); if (!h) {
+/* 5050 may belong to another copy of the Studio or another program: find this very Studio with this projects folder on 5050 to 5059, else take the first free port */
+const real = p => { try { p = fs.realpathSync.native(p); } catch { p = path.resolve(p); } return process.platform === "win32" ? p.toLowerCase() : p; }, FOLDER = process.env.SYNTHIXX_PROJECTS || path.join(os.homedir(), "SynthixxProjects");
+async function locate() { const ours = async () => { const h = await raw("GET", "/api/health", undefined, AbortSignal.timeout(3000)); return typeof h.data?.engine === "string" && real(h.data.engine) === real(ENGINE) && real(h.data.projects || "") === real(FOLDER); }, was = STUDIO; if (await ours().catch(() => false)) return; let free;
+  for (let p = PORT0; p < PORT0 + 10; p++) { use("http://localhost:" + p); try { if (await ours()) return; } catch (e) { if (e.cause?.code === "ECONNREFUSED") free ??= STUDIO; } } use(free || was); }
+async function ensure(project) { if (!FIXED) await locate(); let h = await health(); if (!h) {
     const u = new URL(STUDIO); if (!HERE) throw new Error("The Studio is not running at " + STUDIO);
     spawn(NODE, [path.join(ENGINE, "desktop/local.mjs")], { cwd: ENGINE, detached: true, stdio: "ignore", windowsHide: true, env: { ...process.env, PORT: u.port || "5050" } }).unref();
     for (let i = 0; i < 40 && !h; i++) { await sleep(250); h = await health(); } if (!h) throw new Error("The Studio did not start. Run it by hand: node desktop/local.mjs"); }
@@ -59,7 +63,7 @@ const TOOLS = {
   list_recipes: { d: "The built-in scene recipes for video.json scenes[].piece, with their parameters.", s: { recipe: "string? (one recipe in full)" }, f: a => run([path.join(ENGINE, "cinema/cli.mjs"), "catalog", ...(a.recipe ? [String(a.recipe)] : [])], 60e3) },
   analyze_video: { d: "Analyse a reference mp4 (cuts, pacing, palette, loudness) -> analysis.json.", s: { path: "string" }, f: a => run([path.join(ENGINE, "cinema/analyze.mjs"), a.path], 600e3) },
 };
-const INSTRUCTIONS = `Synthixx Studio is a video editor made for you, the AI. You are the director: the user says what they want, you decide how it looks, moves and sounds, and they watch it live at ${STUDIO}: your cursor, the sliders you turn, every cut. They can replay it later.
+const INSTRUCTIONS = `Synthixx Studio is a video editor made for you, the AI. You are the director: the user says what they want, you decide how it looks, moves and sounds, and they watch it live in the browser (${STUDIO}, or the next free port): your cursor, the sliders you turn, every cut. They can replay it later.
 0. Nothing limits your taste. Styles, moves and transitions are shortcuts, ranges are only the usual values. Every number takes keyframes, layers stack as high as you like, any clip takes CSS and blend modes, speed ramps and runs backwards, and write_code puts your own animation on the timeline. If you can picture it, build it.
 1. Read editor_guide once. plan your steps, presence with your role. Keep one short name in "by"; for a crew use one name per role (Director, Motion, Sound, Music, Colour, Critic) at the same time and hand over with say.
 2. Know the material before you cut: watch_footage gives frames, words with times, pauses and shot changes.
