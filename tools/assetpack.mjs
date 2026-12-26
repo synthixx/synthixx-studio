@@ -1,10 +1,8 @@
 // Synthixx premium overlay pack generator — 4K PNG overlays with real alpha.
 // node tools/assetpack.mjs <outDir>
-import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
+import { launch } from "../cinema/lib/browser.mjs";
 
 const OUT = path.resolve(process.argv[2] || "D:/Desktop/synthixx-asset-pack");
 const W = 3840, H = 2160;
@@ -138,7 +136,7 @@ const ASSETS = {
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,26,45,0.75) 0%,rgba(4,7,12,0.95) 100%)"></div>`,
 };
 
-const browser = await chromium.launch();
+const browser = await launch();
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
 let n = 0;

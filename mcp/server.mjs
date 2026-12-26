@@ -9,13 +9,17 @@ const ENGINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."),
 const sleep = ms => new Promise(r => setTimeout(r, ms)), enc = encodeURIComponent, by = a => String(a.by || "Claude").slice(0, 24), clean = n => String(n || "").replace(/[^\w.-]/g, "").replace(/^\.+/, "").slice(0, 60);
 const run = (args, to = 600e3) => new Promise(ok => { const ch = spawn(NODE, args), t = setTimeout(() => ch.kill(), to); let out = ""; const f = b => out += b; ch.stdout.on("data", f); ch.stderr.on("data", f); ch.on("error", e => ok({ ok: false, out: e.message })); ch.on("close", c => { clearTimeout(t); ok({ ok: c === 0, out: out.split("\n").slice(-40).join("\n") }); }); });
 const DIRECT = STUDIO.replace("//localhost", "//127.0.0.1");   // Windows tries IPv6 first for localhost: 0.2 s lost on every call
-const raw = async (method, p, body) => { const r = await fetch(DIRECT + p, { method, body: body === undefined ? undefined : JSON.stringify(body) }); return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }; };
+const HERE = ["localhost", "127.0.0.1"].includes(new URL(STUDIO).hostname);
+const raw = async (method, p, body, signal) => { const r = await fetch(DIRECT + p, { method, signal, body: body === undefined ? undefined : JSON.stringify(body) }); return { ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }; };
+/* the Studio's own answer, null when nothing listens there, an error when something else does */
+const health = async () => { let h; try { h = await raw("GET", "/api/health", undefined, AbortSignal.timeout(15000)); } catch (e) { if (e.cause?.code === "ECONNREFUSED" || !HERE) return null; } if (h?.ok && h.data?.ok === true && typeof h.data.engine === "string") return h;
+  throw new Error(`Another program uses ${STUDIO} (or a Studio that no longer answers). Close it, or set SYNTHIXX_STUDIO_URL to a free port, for example http://localhost:5051`); };
 let opened = false;
-async function ensure(project) { let h; try { h = await raw("GET", "/api/health"); } catch {
-    const u = new URL(STUDIO); if (!["localhost", "127.0.0.1"].includes(u.hostname)) throw new Error("The Studio is not running at " + STUDIO);
+async function ensure(project) { let h = await health(); if (!h) {
+    const u = new URL(STUDIO); if (!HERE) throw new Error("The Studio is not running at " + STUDIO);
     spawn(NODE, [path.join(ENGINE, "desktop/local.mjs")], { cwd: ENGINE, detached: true, stdio: "ignore", windowsHide: true, env: { ...process.env, PORT: u.port || "5050" } }).unref();
-    for (let i = 0; i < 40 && !h; i++) { await sleep(250); h = await raw("GET", "/api/health").catch(() => null); } if (!h) throw new Error("The Studio did not start. Run it by hand: node desktop/local.mjs"); }
-  if (project && !opened && !h.data.watching && !process.env.SYNTHIXX_NO_OPEN) { opened = true; await sleep(1500); const w = await raw("GET", "/api/health").catch(() => null); if (!w?.data.watching) { const url = `${STUDIO}/?p=${enc(project)}&follow=1`, [c, a] = process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]]; spawn(c, a, { detached: true, stdio: "ignore" }).on("error", () => {}).unref(); } } }
+    for (let i = 0; i < 40 && !h; i++) { await sleep(250); h = await health(); } if (!h) throw new Error("The Studio did not start. Run it by hand: node desktop/local.mjs"); }
+  if (project && !opened && !h.data.watching && !process.env.SYNTHIXX_NO_OPEN) { opened = true; await sleep(1500); const w = await health().catch(() => null); if (!w?.data.watching) { const url = `${STUDIO}/?p=${enc(project)}&follow=1`, [c, a] = process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]]; spawn(c, a, { detached: true, stdio: "ignore" }).on("error", () => {}).unref(); } } }
 const studio = async (method, p, body, project) => { await ensure(project); const r = await raw(method, p, body); return { ok: r.ok, out: JSON.stringify(r.data), data: r.data }; };
 const P = a => { const n = clean(a.project ?? a.name); if (!n) throw new Error("project is required"); return n; }, tl = (a, act, b, method = "POST") => studio(method, `/api/timeline/${enc(P(a))}${act}`, method === "GET" ? undefined : { by: by(a), ...b }, P(a));
 const show = (a, target, note) => raw("POST", `/api/timeline/${enc(P(a))}/presence`, { by: by(a), target, note, ms: 500 }).catch(() => {});

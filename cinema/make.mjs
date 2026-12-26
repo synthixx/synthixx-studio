@@ -6,7 +6,7 @@
 import { createRequire } from "node:module"; import { spawn, execFileSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { fileURLToPath } from "node:url";
 // APPROVAL GATE: encoding video needs the user's approved storyboard AND a watched preview (see lib/approvals.mjs). --dry/--review/--prep encode nothing.
 { const a = process.argv.slice(2), d = path.resolve(a.find(x => !x.startsWith("--")) ?? "."); if (!["dry", "review", "prep"].some(k => a.includes("--" + k))) { const r = (await import("./lib/approvals.mjs")).refusal(d); if (r) { console.error("NOT APPROVED: " + r); process.exit(3); } } }
-const require = createRequire(import.meta.url); const { chromium } = require("playwright"); const sharp = require("sharp");
+const require = createRequire(import.meta.url); const { launch } = await import("./lib/browser.mjs"); const sharp = require("sharp");
 const HERE = path.dirname(fileURLToPath(import.meta.url)), LIB = path.join(HERE, "lib"), ENGINE = path.resolve(HERE, "..");
 const argv = process.argv.slice(2), dir = path.resolve(argv.find(a => !a.startsWith("--")) ?? "."), flag = k => argv.includes("--" + k), opt = (k, d) => { const i = argv.indexOf("--" + k); return i < 0 ? d : argv[i + 1]; };
 const spec0 = JSON.parse(fs.readFileSync(path.join(dir, "video.json"), "utf8")); const STY = spec0.style ? (await import("./lib/styles.mjs")).loadStyle(spec0.style) : null;   // Synthixx Style Pack: look defaults under the project's own settings
@@ -49,7 +49,7 @@ const open = async (br, ds = 1) => { const pg = await br.newPage({ viewport: { w
 if (flag("prep")) { fs.writeFileSync(path.join(BUILD, "meta.json"), JSON.stringify({ frames: TOTAL_FRAMES, fps: FPS, seconds })); log(`PREP OK frames=${TOTAL_FRAMES}`); process.exit(0); }
 // 3. QA: bounds probe every 0.25 s (text must stay inside the safe area, scene drift included)
 const M = PORTRAIT ? { l: 54, r: W - 54, t: 150, b: H - 300 } : { l: 90, r: W - 90, t: 54, b: H - 54 };
-const CO = flag("chunks-only"); const br = await chromium.launch(); const pg = await open(br); const issues = [];
+const CO = flag("chunks-only"); const br = await launch(); const pg = await open(br); const issues = [];
 for (let f = 0; f < (CO ? 0 : TOTAL_FRAMES); f += 15) {
   await pg.evaluate(`window.seek(${f})`);
   const r = await pg.evaluate((M) => { const out = []; for (const el of document.querySelectorAll('#cam *')) { if (el.closest('svg') || el.closest('[data-bleed]')) continue; let op = 1; for (let a = el; a && a.id !== 'stage'; a = a.parentElement) op *= parseFloat(getComputedStyle(a).opacity); if (op < 0.6) continue; if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue; const q = document.createRange(); q.selectNodeContents(el); const rc = q.getBoundingClientRect(); if (rc.width === 0) continue; if (rc.left < M.l || rc.right > M.r || rc.top < M.t || rc.bottom > M.b) out.push((el.textContent || '').trim().slice(0, 30) + ' [' + [rc.left, rc.top, rc.right, rc.bottom].map(Math.round) + ']'); } return out; }, M);
@@ -84,7 +84,7 @@ const ENGINE_V = "3.10"; const hashDir = (d) => { let h = crypto.createHash("sha
 const KEY = crypto.createHash("sha1").update(fs.readFileSync(path.join(BUILD, "index.html"))).update(hashDir(path.join(BUILD, "assets"))).update(JSON.stringify([ENGINE_V, MB, Q, CRF, DS, W, H, FPS])).digest("hex").slice(0, 16);
 const chunks = []; for (let a = FROM; a < TO; a += CHF) chunks.push([a, Math.min(TO, a + CHF)]); let next = 0, done = 0, reused = 0, nshots = 0, dups = 0; const tr = Date.now();
 const encArgs = (file) => ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS * MB), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", String(CRF), "-g", "60", "-keyint_min", "60", "-sc_threshold", "0", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-vf", (MB > 1 ? `tmix=frames=${MB},select=eq(mod(n\\,${MB})\\,${MB - 1}),setpts=N/${FPS}/TB,` : "") + "scale=out_color_matrix=bt709:out_range=tv", "-r", String(FPS), "-movflags", "+faststart", file];
-async function worker() { const wb = await chromium.launch({ args: ["--force-device-scale-factor=" + DS, "--num-raster-threads=2"] }); const wp = await open(wb, DS);
+async function worker() { const wb = await launch({ args: ["--force-device-scale-factor=" + DS, "--num-raster-threads=2"] }); const wp = await open(wb, DS);
   for (;;) { const ci = next++; if (ci >= chunks.length) break; const [a, b] = chunks[ci]; const file = path.join(CACHE, `${KEY}_${a}_${b}.mp4`); if (fs.existsSync(file)) { reused++; done += b - a; continue; }
     const tmp = file.replace(/\.mp4$/, ".part.mp4"); const ff = spawn("ffmpeg", encArgs(tmp).map(x => x === file ? tmp : x), { stdio: ["pipe", "inherit", "inherit"] }); ff.on("error", e => { throw e; });
     await wp.evaluate('window.__reset()'); let prev = null; const put = async (buf) => { if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once("drain", r)); };

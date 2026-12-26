@@ -1,11 +1,9 @@
 // Synthixx 3D asset renderer — real WebGL (three.js), studio HDR env, transparent PNG.
 // node tools/renders3d.mjs <outDir> [size]
-import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
+import { launch } from "../cinema/lib/browser.mjs";
 
 const OUT = path.resolve(process.argv[2] || "D:/Desktop/synthixx-asset-pack/vol2_objects");
 const SIZE = +(process.argv[3] || 2560);
@@ -181,7 +179,7 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const port = server.address().port;
 
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
+const browser = await launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
 const page = await browser.newPage({ viewport: { width: 900, height: 900 } });
 page.on("pageerror", e => console.error("PAGEERROR:", e.message));
 page.on("console", m => { if (m.type() === "error") console.error("CONSOLE:", m.text()); });
