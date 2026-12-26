@@ -5,7 +5,7 @@ import path from "node:path";
 import http from "node:http";
 import { launch } from "../cinema/lib/browser.mjs";
 
-const OUT = path.resolve(process.argv[2] || "D:/Desktop/synthixx-asset-pack/vol2_objects");
+const OUT = path.resolve(process.argv[2] || "asset-pack/objects");
 const SIZE = +(process.argv[3] || 2560);
 const NM = path.resolve("node_modules/three");
 fs.mkdirSync(OUT, { recursive: true });

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { launch } from "../cinema/lib/browser.mjs";
 
-const OUT = path.resolve(process.argv[2] || "D:/Desktop/synthixx-asset-pack");
+const OUT = path.resolve(process.argv[2] || "asset-pack");
 const W = 3840, H = 2160;
 fs.mkdirSync(OUT, { recursive: true });
 

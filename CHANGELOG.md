@@ -3,6 +3,7 @@
 ## 3.13.0 - New licence: free to install and use, also commercially; the code may not be copied into other work, changed and shared, or resold. Versions up to 3.12 stay MIT for those who have them.
 - Films from outside
 - Export: cuts that lie between two frames showed the next clip one frame late, or one black frame. Every picture is now the right one.
+- Export: a colour look ends exactly at its last frame; two that touch both coloured the frame at the join.
 - Export: the loudness is measured after the mix and corrected (short films with a quiet start came out 1 to 2 LU too low).
 - The MCP server finds its own Studio on 5050 to 5059, so another program or an older copy on 5050 no longer blocks it.
 - `look` never shows an old film: its page is opened again when a page, script, picture or data file in `assets/` changed.
@@ -16,6 +17,7 @@
 - `doctor`: voice tools, Kokoro and alignment are optional and no longer a failure.
 - `/api/health` has the `version`. The MCP server says when another program uses the port, and a second start of the Studio ends with one plain line (exit 1). `ENGINE_VERSION` is now the full version, the same as in `package.json`.
 - Desktop app: it opened port 0 instead of the free port it was given.
+- A second export works while a player still has the first one open (Windows). Other websites can no longer reach the Studio through a picture address.
 - The font licence moved out of `LICENSE` to `vendor/fonts/OFL.txt`.
 - Cursors step out of the picture while the film plays. New README recording.
 
