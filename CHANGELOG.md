@@ -1,9 +1,9 @@
 # Synthixx Cinema engine changelog
 
-## 3.13.0 - Export: cuts that lie between two frames showed the next clip one frame late, or one black frame. Every picture is now the right one.
+## 3.13.0 - Films from outside
+- Export: cuts that lie between two frames showed the next clip one frame late, or one black frame. Every picture is now the right one.
 - Export: the loudness is measured after the mix and corrected (short films with a quiet start came out 1 to 2 LU too low).
 - The MCP server finds its own Studio on 5050 to 5059, so another program or an older copy on 5050 no longer blocks it.
-- Films from outside
 - `look` never shows an old film: its page is opened again when a page, script, picture or data file in `assets/` changed.
 - Film code is typed on screen and in the replay: `assets/*.mjs` and `*.js`, not only `.html`. Folders inside `assets/` and `*.min.*` files stay quiet.
 - `video.json` of a blank project may set the export: `fps` (24 to 60), `lufs` (-30 to -8, usual -16) and `dur`, the exact length. The preview has the same length and a line on the timeline shows the cut. A wrong value is refused with its name.
